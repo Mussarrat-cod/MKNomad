@@ -151,7 +151,7 @@ Which is exactly how Linux treats you. It trusts you, hides nothing, and lets yo
 
 Yes, and I was kind of shocked. Average waiting time for interactive tasks dropped from 8.4 ms to 0.24 ms. The hogs only slowed down by about 3%, so nobody got starved. For a small module on a normal Ubuntu VM, I'll take it.
 
-![Waiting time with and without adaptive_sched](/images/scheduler-comparison.png)
+![Waiting time with and without adaptive_sched](/images/scheduler-comparision.png)
 
 [Waiting time with and without adaptive_sched](https://docs.kernel.org/scheduler/sched-eevdf.html)
 
