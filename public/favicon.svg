@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    rect { fill: #e6eaee; }
+    path { fill: #1c1d1f; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #1b1b19; }
+      path { fill: #f1f0ea; }
+    }
+  </style>
+  <rect width="64" height="64" rx="14" />
+  <g transform="translate(11 10) scale(0.73)">
+    <path d="M0.2 34.5 L0.2 62 L1 62.5 L15.2 62.2 L15.2 51.2 L1.5 35Z" />
+    <path d="M0.5 1.5 L0.2 10 L0.8 11.2 L41.8 59.2 L45 62.5 L56 62.5 L56.5 62 L56.5 54.2 L55.8 52.8 L11.5 1.2Z" />
+    <path d="M41.5 1.5 L41.5 13 L56.2 30.2 L56.5 1.8 L56 1.2Z" />
+  </g>
+</svg>
