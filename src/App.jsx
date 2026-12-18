@@ -245,7 +245,7 @@ function Index({ topic, q }) {
   return (
     <>
       <section className="hero">
-        <div>
+        <div className="hero-content">
           <h1>Notes on building things, and why.</h1>
           <p>
             Short, honest logs across technology, philosophy, design, and the
@@ -264,27 +264,6 @@ function Index({ topic, q }) {
             </button>
           </div>
         </div>
-
-        <svg viewBox="0 0 400 300" aria-hidden="true">
-          <circle className="s1" cx="270" cy="110" r="95" />
-          <circle className="s2" cx="140" cy="170" r="62" />
-          <circle className="s3" cx="330" cy="215" r="28" />
-          <circle className="s3" cx="70" cy="70" r="14" />
-          <rect
-            x="165"
-            y="130"
-            width="190"
-            height="34"
-            rx="17"
-            fill="currentColor"
-          />
-          <path
-            d="M10 240 C100 190 170 270 260 235 S370 215 395 205"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-        </svg>
       </section>
 
       <h2 id="latest">Featured</h2>
