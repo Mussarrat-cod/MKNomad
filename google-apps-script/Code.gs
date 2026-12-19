@@ -7,8 +7,8 @@
  */
 
 const CONFIG = {
-  // Replace with your live deployed blog URL (no trailing slash)
-  SITE_URL: "hhttps://mknomad.vercel.app/",
+  // Live deployed blog URL (no trailing slash)
+  SITE_URL: "https://mknomad.vercel.app",
   BLOG_NAME: "Mussarrat K. · Nomad",
   AUTHOR_NAME: "Mussarrat K.",
   SUBSCRIBERS_SHEET: "Subscribers",
