@@ -1,3 +1,8 @@
+import {
+  normalizePostMeta,
+  parseFrontmatter,
+  sortPostsNewestFirst,
+} from "./frontmatter.js";
 
 export const SITE = {
   name: "Mussarrat K",
@@ -7,50 +12,6 @@ export const SITE = {
 
 // Add new blog posts as .md (or .js) files inside src/blogs/.
 // Files starting with "_" or with draft: true are ignored.
-
-const unquote = (s) => s.trim().replace(/^(['"])(.*)\1$/, "$2");
-
-function parseFrontmatter(raw) {
-  const text = raw.replace(/\r\n/g, "\n");
-  const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-
-  if (!match) return { meta: {}, content: text };
-
-  const meta = {};
-  let listKey = null;
-
-  for (const line of match[1].split("\n")) {
-    const item = line.match(/^\s*-\s+(.+)$/);
-
-    if (item && listKey) {
-      meta[listKey].push(unquote(item[1]));
-      continue;
-    }
-
-    const kv = line.match(/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/);
-    if (!kv) continue;
-
-    const [, key, rawVal] = kv;
-    const val = rawVal.trim();
-
-    if (!val) {
-      meta[key] = [];
-      listKey = key;
-    } else if (val.startsWith("[") && val.endsWith("]")) {
-      meta[key] = val
-        .slice(1, -1)
-        .split(",")
-        .map(unquote)
-        .filter(Boolean);
-      listKey = null;
-    } else {
-      meta[key] = unquote(val);
-      listKey = null;
-    }
-  }
-
-  return { meta, content: match[2] };
-}
 
 function parseBody(content) {
   const blocks = [];
@@ -102,32 +63,13 @@ function parseBody(content) {
 
 function parseMarkdownPost(slug, raw) {
   const { meta, content } = parseFrontmatter(raw);
+  const normalized = normalizePostMeta(slug, meta);
+  if (!normalized) return null;
 
-  if (meta.draft === "true" || meta.draft === true) {
-    return null;
-  }
-
-  const tags = Array.isArray(meta.tags)
-    ? meta.tags
-    : typeof meta.tags === "string" && meta.tags
-      ? meta.tags.split(",").map(unquote).filter(Boolean)
-      : ["tech"];
-
-  const post = {
-    slug: meta.slug || slug,
-    date: meta.date || "2026-01-01",
-    tags,
-    cover: meta.cover || "",
-    title: meta.title || slug,
-    summary: meta.summary || "",
+  return {
+    ...normalized,
     body: parseBody(content),
   };
-
-  if (meta.popular !== undefined && meta.popular !== "") {
-    post.popular = Number(meta.popular);
-  }
-
-  return post;
 }
 
 const mdFiles = import.meta.glob("./blogs/*.md", {
@@ -166,8 +108,4 @@ for (const [path, mod] of Object.entries(jsFiles)) {
   });
 }
 
-export const posts = loaded.sort(
-  (a, b) =>
-    (b.date || "").localeCompare(a.date || "") ||
-    a.slug.localeCompare(b.slug)
-);
+export const posts = sortPostsNewestFirst(loaded);

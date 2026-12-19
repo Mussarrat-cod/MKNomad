@@ -137,12 +137,61 @@ function renderInline(text) {
   });
 }
 
-function Newsletter({ compact = false }) {
-  const [done, setDone] = useState(false);
+const SUBSCRIBE_URL = (import.meta.env.VITE_SUBSCRIBE_URL || "").trim();
 
-  const submit = (e) => {
+function Newsletter({ compact = false }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+
+  const submit = async (e) => {
     e.preventDefault();
-    setDone(true);
+    const cleaned = email.trim();
+    if (!cleaned) return;
+
+    if (!SUBSCRIBE_URL) {
+      setStatus("error");
+      setMessage("Newsletter endpoint is not configured yet.");
+      return;
+    }
+
+    setStatus("submitting");
+    setMessage("");
+
+    try {
+      const res = await fetch(SUBSCRIBE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          email: cleaned,
+          source: window.location.href,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.message || "Subscription failed.");
+      }
+
+      setStatus("done");
+      setMessage(
+        data.status === "already_subscribed"
+          ? "You're already on the list."
+          : "Thanks. You're on the list — check your inbox."
+      );
+      setEmail("");
+    } catch (err) {
+      setStatus("error");
+      setMessage(
+        err?.message && !err.message.startsWith("HTTP")
+          ? err.message
+          : "Could not subscribe right now. Please try again."
+      );
+    }
   };
 
   return (
@@ -152,8 +201,10 @@ function Newsletter({ compact = false }) {
         Technology, philosophy and the making of things, straight to your inbox.
       </p>
 
-      {done ? (
-        <p className="ok">Thanks. You&apos;re on the list.</p>
+      {status === "done" ? (
+        <p className="ok" role="status">
+          {message}
+        </p>
       ) : (
         <form className="sign-form" onSubmit={submit}>
           <input
@@ -161,10 +212,25 @@ function Newsletter({ compact = false }) {
             required
             placeholder="you@example.com"
             aria-label="Email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (status === "error") setStatus("idle");
+            }}
+            disabled={status === "submitting"}
           />
-          <button className="btn" type="submit">
-            Subscribe
+          <button
+            className="btn"
+            type="submit"
+            disabled={status === "submitting"}
+          >
+            {status === "submitting" ? "Subscribing..." : "Subscribe"}
           </button>
+          {status === "error" && message && (
+            <p className="sign-error" role="alert">
+              {message}
+            </p>
+          )}
         </form>
       )}
     </section>

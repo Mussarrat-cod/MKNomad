@@ -1,6 +1,6 @@
 # My logs
 Images: put files in public/img and set cover: "/img/name.jpg" on a post.
-Newsletter: the form is a placeholder; wire it to Buttondown / Substack / ConvertKit in Newsletter() in src/App.jsx.
+Newsletter: wired to Google Sheets + Google Apps Script (see NEWSLETTER_SETUP.md).
 Run locally:   npm install && npm run dev
 Build:         npm run build   (output in dist/)
 Add a log:     create a .md file in src/blogs/ (see src/blogs/_template.md)
