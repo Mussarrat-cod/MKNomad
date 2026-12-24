@@ -191,7 +191,7 @@ function checkAndNotifyNewPosts() {
       "Slug",
       "Title",
       "Date",
-      "Sent At",
+      "Sent At",  
       "Recipients",
     ]);
     const subSheet = getOrCreateSheet_(ss, CONFIG.SUBSCRIBERS_SHEET, [

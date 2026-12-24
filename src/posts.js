@@ -54,6 +54,24 @@ function parseBody(content) {
       continue;
     }
 
+    // Bullet or numbered lists
+    const ul = trimmed.match(/^[-*]\s+(.+)$/);
+    const ol = trimmed.match(/^\d+\.\s+(.+)$/);
+
+    if (ul || ol) {
+      flush();
+      const ordered = Boolean(ol);
+      const item = (ol ? ol[1] : ul[1]).trim();
+      const prev = blocks[blocks.length - 1];
+
+      if (prev?.type === "list" && prev.ordered === ordered) {
+        prev.items.push(item);
+      } else {
+        blocks.push({ type: "list", ordered, items: [item] });
+      }
+      continue;
+    }
+
     para.push(trimmed);
   }
 

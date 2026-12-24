@@ -12,7 +12,11 @@ const fmt = (d) =>
 
 const words = (p) =>
   p.body
-    .map((b) => (typeof b === "string" ? b : b.h || b.alt || ""))
+    .map((b) =>
+      typeof b === "string"
+        ? b
+        : b.h || b.alt || b.items?.join(" ") || ""
+    )
     .join(" ")
     .split(/\s+/).length;
 
@@ -91,10 +95,10 @@ function Meta({ p }) {
   );
 }
 
-// Render inline Markdown: links, bold, code and images
+// Render inline Markdown: links, bold, italic, code and images
 function renderInline(text) {
   const pattern =
-    /(!?\[[^\]]*\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g;
+    /(!?\[[^\]]*\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g;
 
   return text.split(pattern).map((part, index) => {
     const image = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
@@ -127,6 +131,10 @@ function renderInline(text) {
 
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
     }
 
     if (part.startsWith("`") && part.endsWith("`")) {
@@ -459,6 +467,17 @@ function Entry({ slug }) {
                   <img src={b.src} alt={b.alt} loading="lazy" />
                   {b.alt && <figcaption>{b.alt}</figcaption>}
                 </figure>
+              );
+            }
+
+            if (b.type === "list") {
+              const Tag = b.ordered ? "ol" : "ul";
+              return (
+                <Tag key={i}>
+                  {b.items.map((item, j) => (
+                    <li key={j}>{renderInline(item)}</li>
+                  ))}
+                </Tag>
               );
             }
 
